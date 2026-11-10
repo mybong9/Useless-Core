@@ -16,7 +16,7 @@ Minecraft **1.20.1**, **Forge**, mod ID `useless_core`.
 <!-- runtime-dependencies:start -->
 ## 运行环境与依赖版本
 
-对应发布版本：**1.0.19**。Minecraft **1.20.1 / Forge**，Java **17+**。
+对应发布版本：**1.0.20**。Minecraft **1.20.1 / Forge**，Java **17+**。
 以下范围依据发布 JAR 的加载声明，其他模组仍需满足各自前置要求。
 
 ### 必需前置

@@ -99,6 +99,12 @@ public final class CoreFontSettings {
         if(recolor && style.getColor()==null)style=style.withColor(current.color);
         return style;
     }
+    public static <T> T withOriginalStyle(java.util.function.Supplier<T> action) {
+        boolean previous = PREVIEW.get();
+        PREVIEW.set(true);
+        try { return action.get(); }
+        finally { PREVIEW.set(previous); }
+    }
     public static void preview(Runnable action){boolean previous=PREVIEW.get();PREVIEW.set(true);try{action.run();}finally{PREVIEW.set(previous);}}
     public static void preview(boolean shadow,Runnable action){
         Boolean previous=SHADOW_PREVIEW.get();SHADOW_PREVIEW.set(shadow);
