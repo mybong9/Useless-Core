@@ -5,6 +5,7 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 import appeng.api.crafting.PatternDetailsHelper;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -21,7 +22,10 @@ public final class CoreAeCodecs {
     public static final Codec<AEKey> KEY = CompoundTag.CODEC.xmap(AEKey::fromTagGeneric, AEKey::toTagGeneric);
     public static final CoreStreamCodec<FriendlyByteBuf, AEKey> KEY_STREAM = CoreStreamCodec.of(
             (buffer, key) -> AEKey.writeKey(buffer, key), AEKey::readKey);
-    public static final Codec<AEItemKey> ITEM_KEY = CompoundTag.CODEC.xmap(AEItemKey::fromTag, AEItemKey::toTag);
+    public static final Codec<AEItemKey> ITEM_KEY = CompoundTag.CODEC.comapFlatMap(tag -> {
+        AEItemKey key = AEItemKey.fromTag(tag);
+        return key == null ? DataResult.error(() -> "Unknown or invalid AE item key") : DataResult.success(key);
+    }, AEItemKey::toTag);
     public static final Codec<GenericStack> GENERIC_STACK = CompoundTag.CODEC.xmap(
             GenericStack::readTag, GenericStack::writeTag);
     public static final CoreStreamCodec<FriendlyByteBuf, AEItemKey> ITEM_KEY_STREAM = CoreStreamCodec.of(

@@ -3,6 +3,7 @@ package com.sorrowmist.uselesscore.api.component;
 import com.mojang.serialization.Codec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import appeng.api.stacks.AEItemKey;
 
@@ -77,7 +78,12 @@ public final class CoreItemComponents {
         return components != null && components.contains(type.id().toString());
     }
 
-    private static <T> T decode(Codec<T> codec, net.minecraft.nbt.Tag value) {
-        return codec.parse(NbtOps.INSTANCE, value).result().orElse(null);
+    private static <T> T decode(Codec<T> codec, Tag value) {
+        try {
+            return codec.parse(NbtOps.INSTANCE, value).result().orElse(null);
+        } catch (RuntimeException ignored) {
+            // A decoder can throw on saved item data. Keep the original tag and treat the component as unreadable.
+            return null;
+        }
     }
 }
