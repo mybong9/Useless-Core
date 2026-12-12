@@ -9,7 +9,7 @@ import appeng.api.stacks.AEItemKey;
 
 /** NBT-backed item component accessors for Forge/Minecraft 1.20.1. */
 public final class CoreItemComponents {
-    private static final String ROOT_TAG = "UselessCoreComponents";
+    private static final String ROOT_TAG = CoreComponentRead.ROOT_TAG;
 
     private CoreItemComponents() {
     }
@@ -24,6 +24,11 @@ public final class CoreItemComponents {
 
     public static <T> T get(AEItemKey key, CoreDataComponentHolder<T> holder) {
         return key == null ? null : get(key.toStack(), holder.get());
+    }
+
+    /** Non-mutating preflight for placement or any other operation that consumes the stack. */
+    public static <T> CoreComponentRead<T> read(ItemStack stack, CoreDataComponentType<T> type) {
+        return CoreComponentRead.read(stack.getTag(), type);
     }
 
     public static <T> T get(ItemStack stack, CoreDataComponentType<T> type) {

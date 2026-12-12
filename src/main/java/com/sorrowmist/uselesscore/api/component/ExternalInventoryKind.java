@@ -1,6 +1,7 @@
 package com.sorrowmist.uselesscore.api.component;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import net.minecraft.network.FriendlyByteBuf;
 import com.sorrowmist.uselesscore.api.network.codec.CoreByteBufCodecs;
 import com.sorrowmist.uselesscore.api.network.codec.CoreStreamCodec;
@@ -16,7 +17,7 @@ public enum ExternalInventoryKind {
      */
     COMPACT_PATTERN_BUS(4, "compact_pattern_bus");
 
-    public static final Codec<ExternalInventoryKind> CODEC = Codec.STRING.xmap(
+    public static final Codec<ExternalInventoryKind> CODEC = Codec.STRING.comapFlatMap(
             ExternalInventoryKind::fromName,
             ExternalInventoryKind::serializedName);
     public static final CoreStreamCodec<FriendlyByteBuf, ExternalInventoryKind> STREAM_CODEC =
@@ -45,10 +46,10 @@ public enum ExternalInventoryKind {
         throw new IllegalArgumentException("Unknown external inventory kind id: " + id);
     }
 
-    private static ExternalInventoryKind fromName(String name) {
+    private static DataResult<ExternalInventoryKind> fromName(String name) {
         for (ExternalInventoryKind kind : values()) {
-            if (kind.serializedName.equals(name)) return kind;
+            if (kind.serializedName.equals(name)) return DataResult.success(kind);
         }
-        throw new IllegalArgumentException("Unknown external inventory kind: " + name);
+        return DataResult.error(() -> "Unknown external inventory kind: " + name);
     }
 }

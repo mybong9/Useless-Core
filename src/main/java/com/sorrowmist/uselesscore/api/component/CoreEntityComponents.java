@@ -1,6 +1,5 @@
 package com.sorrowmist.uselesscore.api.component;
 
-import com.mojang.serialization.Codec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -8,12 +7,12 @@ import net.minecraft.world.entity.Entity;
 
 /** NBT-backed persistent entity component accessors for Forge/Minecraft 1.20.1. */
 public final class CoreEntityComponents {
-    private static final String ROOT_TAG = "UselessCoreComponents";
+    private static final String ROOT_TAG = CoreComponentRead.ROOT_TAG;
 
     private CoreEntityComponents() {}
 
     public static <T> T get(Entity entity, CoreDataComponentType<T> type) {
-        return get(entity.getPersistentData(), type);
+        return read(entity, type).value();
     }
 
     public static <T> void set(Entity entity, CoreDataComponentType<T> type, T value) {
@@ -21,7 +20,7 @@ public final class CoreEntityComponents {
     }
 
     public static <T> T get(BlockEntity entity, CoreDataComponentType<T> type) {
-        return get(entity.getPersistentData(), type);
+        return read(entity, type).value();
     }
 
     public static <T> void set(BlockEntity entity, CoreDataComponentType<T> type, T value) {
@@ -29,10 +28,17 @@ public final class CoreEntityComponents {
         entity.setChanged();
     }
 
-    private static <T> T get(CompoundTag data, CoreDataComponentType<T> type) {
-        CompoundTag components = data.getCompound(ROOT_TAG);
-        if (!components.contains(type.id().toString())) return null;
-        return type.persistentCodec().parse(NbtOps.INSTANCE, components.get(type.id().toString())).result().orElse(null);
+    public static <T> CoreComponentRead<T> read(Entity entity, CoreDataComponentType<T> type) {
+        return read(entity.getPersistentData(), type);
+    }
+
+    public static <T> CoreComponentRead<T> read(BlockEntity entity, CoreDataComponentType<T> type) {
+        return read(entity.getPersistentData(), type);
+    }
+
+    /** Accepts ForgeData itself, including when carried by a legacy BlockEntityTag. */
+    public static <T> CoreComponentRead<T> read(CompoundTag data, CoreDataComponentType<T> type) {
+        return CoreComponentRead.read(data, type);
     }
 
     private static <T> void set(CompoundTag data, CoreDataComponentType<T> type, T value) {

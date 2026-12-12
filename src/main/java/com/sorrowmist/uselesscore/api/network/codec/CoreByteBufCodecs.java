@@ -33,6 +33,21 @@ public final class CoreByteBufCodecs {
     public static final CoreStreamCodec<FriendlyByteBuf, ResourceLocation> RESOURCE_LOCATION = CoreStreamCodec.of(FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::readResourceLocation);
     public static final CoreStreamCodec<FriendlyByteBuf, BlockPos> BLOCK_POS = CoreStreamCodec.of(FriendlyByteBuf::writeBlockPos, FriendlyByteBuf::readBlockPos);
     public static final CoreStreamCodec<FriendlyByteBuf, ItemStack> ITEM_STACK = CoreStreamCodec.of(FriendlyByteBuf::writeItem, FriendlyByteBuf::readItem);
+    /** Only for versioned recipe payloads: vanilla's item count is a signed byte on 1.20.1. */
+    public static final CoreStreamCodec<FriendlyByteBuf, ItemStack> RECIPE_ITEM_STACK = CoreStreamCodec.of(
+            (buf, stack) -> {
+                boolean empty = stack.isEmpty();
+                buf.writeItem(empty ? ItemStack.EMPTY : stack.copyWithCount(1));
+                buf.writeVarInt(empty ? 0 : stack.getCount());
+            }, buf -> {
+                ItemStack stack = buf.readItem();
+                int count = buf.readVarInt();
+                if (count < 0 || stack.isEmpty() != (count == 0)) {
+                    throw new IllegalArgumentException("Invalid recipe item count: " + count);
+                }
+                if (count != 0) stack.setCount(count);
+                return stack;
+            });
     public static final CoreStreamCodec<FriendlyByteBuf, ItemStack> OPTIONAL_ITEM_STACK = CoreStreamCodec.of(
             (buf, stack) -> { buf.writeBoolean(stack != null && !stack.isEmpty()); if (stack != null && !stack.isEmpty()) buf.writeItem(stack); },
             buf -> buf.readBoolean() ? buf.readItem() : ItemStack.EMPTY);
