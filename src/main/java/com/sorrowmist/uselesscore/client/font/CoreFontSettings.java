@@ -19,6 +19,8 @@ import java.util.Locale;
 
 /** Client-local preferences. Font files stay on the user's machine and are never sent to a server. */
 public final class CoreFontSettings {
+    private static final int DEFAULT_COLOR = 0xFFFFFF;
+
     public enum Choice {
         DEFAULT("default", new String[0]),
         YAHEI("yahei", new String[]{"yahei.ttf","yahei.ttc","msyh.ttc","msyh.ttf"}),
@@ -39,7 +41,7 @@ public final class CoreFontSettings {
             size=size==0?9:Math.max(6,Math.min(16,size));
             color&=0xffffff;
         }
-        public static Options defaults(){return new Options(Choice.DEFAULT,"custom.ttf",9,false,false,0,false);}
+        public static Options defaults(){return new Options(Choice.DEFAULT,"custom.ttf",9,false,false,DEFAULT_COLOR,false);}
     }
     private static final Gson JSON=new GsonBuilder().setPrettyPrinting().create();
     private static volatile Choice selected;
@@ -69,7 +71,8 @@ public final class CoreFontSettings {
             var data=JSON.fromJson(reader,Preference.class);
             if(data!=null) {
                 for(var choice:Choice.values())if(choice.id.equals(data.font))selected=choice;
-                options=new Options(selected,data.customFile,data.size,data.bold,data.italic,data.color==null?0:data.color,data.shadow);
+                options=new Options(selected,data.customFile,data.size,data.bold,data.italic,
+                        data.color==null?DEFAULT_COLOR:data.color,data.shadow);
             }
         }catch(Exception exception){LogUtils.getLogger().warn("Cannot read Core font settings; using Minecraft font",exception);}
         return selected;
